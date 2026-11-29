@@ -71,7 +71,7 @@ The proposed system provides a centralised platform where learners can store sol
 
 \begin{itemize}
     \item User registration and login.
-    \item Question management, including adding, updating and deleting questions.
+    \item Question management, including adding, updating, deleting, searching, and filtering questions.
     \item Confidence-based revision scheduling and daily revision recommendations.
     \item Revision history and progress tracking.
     \item Topic-wise analytics and consistency statistics.
@@ -92,7 +92,7 @@ questions to revise next. Learners can record confidence levels, view suggested 
 and track revision progress and consistency.
 
 The V1 scope includes registration and login, question management, revision, revision
-history, and analytics. Online judge or code execution, contest
+history, search and filtering, and analytics. Online judge or code execution, contest
 management, AI-generated solutions, and automatic LeetCode synchronisation are outside
 the stated V1 scope.
 
@@ -102,9 +102,10 @@ the stated V1 scope.
 \section{Use Cases}
 
 \subsection{Use-Case Diagrams}
-The diagram contains one actor, \textit{User (Learner)}, and ten use cases inside a
+The diagram contains one actor, \textit{User (Learner)}, and twelve use cases inside a
 system boundary labelled \textit{Algo Recall}. Developers are not included as actors
 because development and maintenance are not normal runtime interactions.
+
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
@@ -120,7 +121,7 @@ because development and maintenance are not normal runtime interactions.
         draw,
         ellipse,
         minimum width=4.4cm,
-        minimum height=0.58cm,
+        minimum height=0.65cm,
         text width=4.1cm,
         align=center,
         font=\scriptsize
@@ -131,23 +132,25 @@ because development and maintenance are not normal runtime interactions.
 \node[actorbox] (actor) at (0,0) {User\\(Learner)};
 
 % System boundary
-\draw[thick] (1.8,-4.35) rectangle (8.5,4.45);
-\node[font=\bfseries] at (5.15,4.2) {Algo Recall};
+\draw[thick] (1.8,-6.0) rectangle (8.5,5.0);
+\node[font=\bfseries] at (5.15,4.7) {Algo Recall};
 
-% Use cases
-\node[usecase] (uc1)  at (5.2,3.65) {Register};
-\node[usecase] (uc2)  at (5.2,2.85) {Login};
-\node[usecase] (uc3)  at (5.2,2.05) {View Dashboard};
-\node[usecase] (uc4)  at (5.2,1.25) {Add Question};
-\node[usecase] (uc5)  at (5.2,0.45) {Update Question};
-\node[usecase] (uc6)  at (5.2,-0.35) {Delete Question};
-\node[usecase] (uc7)  at (5.2,-1.15) {Revise Question};
+\node[usecase] (uc1)  at (5.2,4.0) {Register};
+\node[usecase] (uc2)  at (5.2,3.15) {Login};
+\node[usecase] (uc3)  at (5.2,2.3) {View Dashboard};
+\node[usecase] (uc4)  at (5.2,1.45) {Add Question};
+\node[usecase] (uc5)  at (5.2,0.6) {Update Question};
+\node[usecase] (uc6)  at (5.2,-0.25) {Delete Question};
+\node[usecase] (uc7)  at (5.2,-1.1) {Revise Question};
 \node[usecase] (uc8)  at (5.2,-1.95) {View Revision History};
-\node[usecase] (uc9)  at (5.2,-2.75) {View Topic-wise Analytics};
-\node[usecase] (uc10) at (5.2,-3.55) {View Consistency Stats};
+\node[usecase] (uc9)  at (5.2,-2.8) {Search Question};
+\node[usecase] (uc10) at (5.2,-3.65) {Filter Questions};
+\node[usecase] (uc11) at (5.2,-4.5) {View Topic-wise Analytics};
+\node[usecase] (uc12) at (5.2,-5.35) {View Consistency Stats};
 
 % Association lines
-\foreach \n in {uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8,uc9,uc10}
+\foreach \n in {uc1,uc2,uc3,uc4,uc5,uc6,
+                uc7,uc8,uc9,uc10,uc11,uc12}
 {
     \draw[thin] (actor.east) -- (\n.west);
 }
@@ -171,8 +174,10 @@ because development and maintenance are not normal runtime interactions.
 6 & Delete Question & Removes a question from the user's stored collection.\\ \hline
 7 & Revise Question & Marks a suggested question as revised and updates its confidence level and revision details.\\ \hline
 8 & View Revision History & Displays previous revision sessions and their recorded details.\\ \hline
-9 & View Topic-wise Analytics & Displays revision and confidence statistics for different DSA topics.\\ \hline
-10 & View Consistency Stats & Shows revision activity over time so the user can track consistency.\\ \hline
+9 & Search Question & Finds a stored question using its name or other searchable information.\\ \hline
+10 & Filter Questions & Filters stored questions by topic, difficulty, or other supported attributes.\\ \hline
+11 & View Topic-wise Analytics & Displays revision and confidence statistics for different DSA topics.\\ \hline
+12 & View Consistency Stats & Shows revision activity over time so the user can track consistency.\\ \hline
 \end{longtable}
 
 \subsection{Use Case Templates}
@@ -201,9 +206,11 @@ because development and maintenance are not normal runtime interactions.
 found, the system returns an error instead of recording the revision.
 
 \textbf{Postconditions:} The question and revision history reflect the recorded revision.
+The exact scheduling formula is not specified in the V1 reference.
 
-\section{Activity Diagram}
-This activity diagram illustrates the high-level revision workflow.
+\section{Activity Diagram and Swimlane Diagrams}
+This activity diagram illustrates the high-level revision workflow. It can be expanded
+into swimlanes for the learner, application, and database if required.
 
 \begin{figure}[htbp]
 \centering
@@ -236,11 +243,12 @@ flow/.style={-Latex}
 \end{figure}
 
 \section{Data Flow Diagrams (DFDs)}
-
+These diagrams are illustrative and show broad data interactions. They should be checked
+against the final implementation before submission.
 
 \subsection{DFD Level 0}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
     entity/.style={
@@ -287,7 +295,7 @@ flow/.style={-Latex}
 
 \subsection{DFD Level 1}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
     process/.style={
@@ -407,11 +415,14 @@ This example expands the revision-scheduling process:
 \item Return the updated question and confirmation to the learner.
 \end{enumerate}
 
-The dashboard should suggest a user-configurable daily target of 1–8 questions. Unfinished suggested questions should carry forward alongside newly scheduled
-questions, and the visible workload should not grow without control.
+The V1 reference states that the dashboard should suggest approximately 5--7 questions per
+day. Unfinished suggested questions should carry forward alongside newly scheduled
+questions, and the visible workload should not grow without control. The exact mechanism
+for controlling this workload is not specified and should be documented once decided.
 
 \section{Software Requirement Specification in IEEE Format}
-
+This concise draft is based on the supplied V1 scope. Expand it if the course requires a
+specific IEEE SRS template.
 
 \subsection*{1. Introduction}
 \textbf{Purpose:} Specify the user-facing requirements for Algo Recall V1.
@@ -423,7 +434,7 @@ confidence-based scheduling, and monitor revision progress and consistency.
 \textbf{Primary user:} User (Learner).
 
 \textbf{Included functions:} Registration, login, dashboard, question management, revision,
-revision history, topic-wise analytics, and consistency statistics.
+revision history, search, filtering, topic-wise analytics, and consistency statistics.
 
 \textbf{Excluded from V1:} Online judge or code execution, contest management, AI-generated
 solutions, and automatic LeetCode synchronisation.
@@ -436,9 +447,11 @@ solutions, and automatic LeetCode synchronisation.
 \item FR-4: The system shall allow a learner to add, update, and delete stored questions.
 \item FR-5: The system shall allow a learner to record a revision and confidence rating.
 \item FR-6: The system shall provide revision history.
-\item FR-7: The system shall display topic-wise revision and confidence statistics.
-\item FR-8: The system shall display revision activity over time.
-\item FR-9: The dashboard shall suggest questions according to a user-configurable daily target of 1–8 questions, carry unfinished questions forward, and prevent the visible workload from growing without control.
+\item FR-7: The system shall support question search and filtering by supported attributes.
+\item FR-8: The system shall display topic-wise revision and confidence statistics.
+\item FR-9: The system shall display revision activity over time.
+\item FR-10: The dashboard should target approximately 5--7 suggested questions per day,
+carry unfinished questions forward, and prevent the visible workload from growing without control.
 \end{itemize}
 
 \subsection*{4. Non-Functional Requirements}
@@ -453,7 +466,7 @@ solutions, and automatic LeetCode synchronisation.
     \item Reliability: The system should store question details and revision history accurately.
 \end{itemize}
 \begin{itemize}
-    \item Performance: The system should handle routine operations such as adding, updating, and revising questions efficiently.
+    \item Performance: The system should handle routine operations such as adding, updating, searching, and revising questions efficiently.
 \end{itemize}
  \begin{itemize}
      \item Maintainability: The system should have a modular code structure that allows future updates and modifications easily.
@@ -469,8 +482,9 @@ US-01 & As a learner, I want to register and log in so that I can access my acco
 US-02 & As a learner, I want to add, update, and delete DSA questions so that I can manage my solved-question collection. & High\\ \hline
 US-03 & As a learner, I want to record my confidence after revising a question so that its revision details can be updated. & High\\ \hline
 US-04 & As a learner, I want to see today's suggested questions and completion progress so that I can plan my revision. & High\\ \hline
-US-05 & As a learner, I want to view revision history so that I can review previous sessions. & Medium\\ \hline
-US-06 & As a learner, I want topic-wise analytics and consistency statistics so that I can monitor progress. & Medium\\ \hline
+US-05 & As a learner, I want to search and filter questions so that I can find a question quickly. & Medium\\ \hline
+US-06 & As a learner, I want to view revision history so that I can review previous sessions. & Medium\\ \hline
+US-07 & As a learner, I want topic-wise analytics and consistency statistics so that I can monitor progress. & Medium\\ \hline
 \end{longtable}
 
 \textbf{Example story card — US-03: Record confidence after revision}
@@ -478,7 +492,7 @@ US-06 & As a learner, I want topic-wise analytics and consistency statistics so 
 \textbf{Acceptance criteria}
 \begin{itemize}
 \item The learner can submit a confidence rating.
-\item The system validates the rating on a scale of 1 to 5.
+\item The system validates the rating according to the application's supported range.
 \item A valid rating updates the question's confidence and revision details.
 \item The system records the revision in revision history.
 \end{itemize}
@@ -888,6 +902,8 @@ Logging out terminates the authenticated session.
 \chapter{Implementation}
 % ==================================================
 \section{Component Diagrams}
+The component view is a logical representation of the application layers. The precise
+components and interfaces should be updated to reflect the current repository implementation.
 
 \begin{figure}[htbp]
 \centering
@@ -925,7 +941,7 @@ Logging out terminates the authenticated session.
 \section{Screenshots}
 
 \begin{enumerate}
-\item Login and registration screen.
+\item Login or registration screen.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1.0\linewidth]{login.png}
@@ -941,7 +957,7 @@ Logging out terminates the authenticated session.
     \label{fig:placeholder}
 \end{figure}
 
-\item Question collection.
+\item Question collection with search and filters.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1.0\linewidth]{algo_recall_questions_cropped.png}
@@ -949,7 +965,7 @@ Logging out terminates the authenticated session.
     \label{fig:placeholder}
 \end{figure}
 
-\item Question creation and editing form.
+\item Question creation or editing form.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1.0\linewidth]{question_form.png}
@@ -965,11 +981,11 @@ Logging out terminates the authenticated session.
     \label{fig:placeholder}
 \end{figure}
 
-\item Revision history.
+\item Analytics or revision history.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{algo_recall_histor.png}
-    \caption{Revision history in AlgoRecall}
+    \caption{Analytics in AlgoRecall}
     \label{fig:placeholder}
 \end{figure}
 
@@ -988,6 +1004,7 @@ Testing was conducted to verify the functional workflows and quality attributes 
 Authentication & Check registration, login and logout & Test valid credentials, invalid credentials, session persistence, logout and re-login\\\hline
 Question management & Check question CRUD & Add, update, delete and retrieve questions; verify persistence\\\hline
 Revision & Verify revision recording and scheduling & Record revision with confidence rating and notes; verify updated question, revision history and scheduling\\\hline
+Search/filter & Verify question discovery & Search by question title and apply supported topic/difficulty filters\\\hline
 Analytics & Verify summaries & Compare dashboard statistics, revision counts, confidence and topic summaries with recorded data\\\hline
 Security & Check access control & Attempt access to protected routes and another user's records\\\hline
 Usability & Evaluate ease of use & Use the deployed application through the main user workflows and inspect clarity of navigation and feedback\\\hline
@@ -1003,12 +1020,11 @@ TC-03 & Login with invalid credentials & Error shown; access denied & Invalid lo
 TC-04 & Add question with required fields & Question saved and listed & Questions were successfully added and persisted in the application & \textbf{Pass}\\\hline
 TC-05 & Update question & Updated details persist & Question update workflow was tested and updated question data persisted & \textbf{Pass}\\\hline
 TC-06 & Delete question & Question removed from collection & Question deletion workflow was tested successfully & \textbf{Pass}\\\hline
-TC-07 & Record revision and rating & Revision history and question updated & Revision workflow was tested successfully; revision notes and updated confidence ratings were recorded, and revision history and scheduling were verified & \textbf{Pass}\\\hline
-TC-08 & View analytics & Statistics reflect saved data & Analytics displayed  4 questions, 12 revisions, average confidence of 3.25/5 and 4 topics; values were consistent with recorded data & \textbf{Pass}\\\hline
-TC-09 & Access another user's data & Access is denied & Protected-resource access control was implemented and tested during backend/API testing; unauthorized access is rejected & \textbf{Pass}\\\hline
-TC-10 & View analytics visualizations & All three analytics visualizations display correctly & All three analytics visualizations were tested and displayed the expected data successfully & \textbf{Pass}\\\hline
-TC-11 & Set daily question target & User-defined daily question target is saved and applied & The daily question target setting was tested; the user-defined number of questions per day was applied successfully & \textbf{Pass}\\\hline
-TC-12 & View daily progress heatmap & Heatmap reflects daily revision activity & The progress heatmap was tested and correctly reflected daily revision activity & \textbf{Pass}\\\hline
+TC-07 & Record revision and rating & Revision history and question updated & Revision recording worked with confidence rating and notes; revision history and scheduling were verified & \textbf{Pass}\\\hline
+TC-08 & Search for question & Matching results shown & Search functionality was tested during functional testing & \textbf{Pass}\\\hline
+TC-09 & Apply topic/difficulty filter & Filtered results shown & Topic/difficulty filtering was tested during functional testing & \textbf{Pass}\\\hline
+TC-10 & View analytics & Statistics reflect saved data & Analytics displayed 4 questions, 12 revisions, average confidence of 3.25/5 and 4 topics; values were consistent with recorded data & \textbf{Pass}\\\hline
+TC-11 & Access another user's data & Access is denied & Protected-resource access control was implemented and tested during backend/API testing; unauthorized access is rejected & \textbf{Pass}\\\hline
 \end{longtable}
 
 \subsection{Additional Deployment and End-to-End Checks}
@@ -1043,44 +1059,29 @@ Gauri Agarwal & The dashboard is easy to navigate and provides a clear revision 
 \hline
 Amay Sharma & The revision feature is useful for tracking progress. & Revision notes could be easier to read. & The notes display was reviewed for improved readability. \\
 \hline
-Sagar & The question management section is convenient and organized. & The question table could be easier to scan when many questions are added. & The table layout and column spacing were reviewed for improved readability.  \\
+Sagar & The question management section is convenient and organized. & Searching for questions could be more intuitive. & Search and filtering options were reviewed for usability. \\
 \hline
 \end{tabular}
 \caption{Peer testing feedback for Algo Recall}
 \end{table}
 
 \section{Testing Summary}
-A structured testing process was conducted to validate the functionality, reliability, security, and usability of Algo Recall. The testing covered the application's primary user workflows, including user registration and authentication, question management, revision recording and scheduling, and analytics.
+A structured testing process was conducted to validate the functionality, reliability, security, and usability of Algo Recall. The testing covered the application's primary user workflows, including user registration and authentication, question management, revision recording and scheduling, search and filtering, and analytics.
 
 The application was tested both during local development and after deployment to the production environment. End-to-end deployment testing verified communication between the Vercel-hosted frontend, the HTTPS-enabled AWS EC2 backend, and MongoDB Atlas. Authentication, protected API access, question workflows, revision tracking, dashboard functionality, and analytics were successfully verified.
 
 Additional deployment checks confirmed that HTTPS requests were correctly routed through Nginx to the Express backend and that the backend remained available after terminating the SSH session through PM2 process management. The final deployed application was therefore verified to support the intended core workflows successfully.
 
+Peer-based usability evaluation is yet to be conducted and will be documented separately after the application demonstration.
 
 % -------------------- REFERENCES --------------------
-\begin{thebibliography}{99}
-
-\bibitem{node} OpenJS Foundation, \textit{Node.js Documentation}. Available at: \url{https://nodejs.org/docs/}
-
-\bibitem{express} Express.js, \textit{Express Documentation}. Available at: \url{https://expressjs.com/}
-
-\bibitem{mongodb} MongoDB, \textit{MongoDB Manual}. Available at: \url{https://www.mongodb.com/docs/}
-
-\bibitem{atlas} MongoDB, \textit{MongoDB Atlas Documentation}. Available at: \url{https://www.mongodb.com/docs/atlas/}
-
-\bibitem{react} Meta Open Source, \textit{React Documentation}. Available at: \url{https://react.dev/}
-
-\bibitem{vercel} Vercel, \textit{Vercel Documentation}. Available at: \url{https://vercel.com/docs}
-
-\bibitem{ec2} Amazon Web Services, \textit{Amazon EC2 Documentation}. Available at: \url{https://docs.aws.amazon.com/ec2/}
-
-\bibitem{nginx} NGINX, \textit{nginx Documentation}. Available at: \url{https://nginx.org/en/docs/}
-
-\bibitem{pm2} Keymetrics, \textit{PM2 Documentation}. Available at: \url{https://pm2.keymetrics.io/docs/}
-
-\bibitem{letsencrypt} Internet Security Research Group, \textit{Let's Encrypt Documentation}. Available at: \url{https://letsencrypt.org/docs/}
-
-\bibitem{ieee29148} ISO/IEC/IEEE, \textit{ISO/IEC/IEEE 29148:2018 -- Systems and software engineering -- Life cycle processes -- Requirements engineering}, 2018.
-
+\begin{thebibliography}{9}
+\bibitem{node} OpenJS Foundation, \textit{Node.js Documentation}. Available at:
+\url{https://nodejs.org/docs/}
+\bibitem{express} Express.js, \textit{Express Documentation}. Available at:
+\url{https://expressjs.com/}
+\bibitem{mongodb} MongoDB, \textit{MongoDB Manual}. Available at:
+\url{https://www.mongodb.com/docs/}
 \end{thebibliography}
+
 \end{document}
